@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FMMS – Facility & Maintenance Management</title>
+<meta name="claude:search" content="Facility and maintenance management app. Track assets, work orders and preventive maintenance, see a machine-learning failure-risk ranking for each asset, and copy CSV reports. Industrial concrete-grey look with an amber signal colour. Similar to a CMMS or asset-management tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{--bg:#e9eae6;--panel:#f6f6f3;--ink:#1d2427;--mute:#5b6770;--line:#c9ccc6;--amber:#e8a400;--red:#c4361f;--grn:#2e7d5b;--blu:#2f6f8f;--rail:#1d2427;--railink:#e9eae6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191b;--panel:#1c2326;--ink:#e6e8e4;--mute:#97a3aa;--line:#323c40;--amber:#f0b429;--red:#ef6a52;--grn:#4fb58a;--blu:#5ba7c9;--rail:#0d1112;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14191b;--panel:#1c2326;--ink:#e6e8e4;--mute:#97a3aa;--line:#323c40;--amber:#f0b429;--red:#ef6a52;--grn:#4fb58a;--blu:#5ba7c9;--rail:#0d1112;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;display:flex;min-height:100vh}
+h1,h2,h3,.num{font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;margin:0}
+nav{width:190px;background:var(--rail);color:var(--railink);padding:20px 0;flex:none;position:sticky;top:0;align-self:flex-start;height:100vh}
+nav b{display:block;padding:0 20px 18px;font:700 22px "IBM Plex Sans Condensed","Arial Narrow",sans-serif;letter-spacing:.5px}
+nav b span{display:block;font:400 12px "IBM Plex Sans",sans-serif;opacity:.65}
+nav a{display:block;padding:9px 20px;color:inherit;text-decoration:none;border-left:4px solid transparent}
+nav a.on{border-left-color:var(--amber);background:rgba(255,255,255,.08);font-weight:500}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+main{flex:1;min-width:0;padding:26px 32px 60px;max-width:1100px}
+h1{font-size:30px;font-weight:700}
+.sub{color:var(--mute);margin:2px 0 22px}
+.kpis{display:flex;flex-wrap:wrap;border-top:3px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:26px}
+.kpi{flex:1 1 130px;padding:12px 14px 12px 0}
+.kpi .num{font-size:34px;font-weight:700;line-height:1.1}
+.kpi small{color:var(--mute)}
+h2{font-size:19px;margin:6px 0 10px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:22px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--mute);border-bottom:2px solid var(--ink);padding:6px 8px;font-size:13px}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;font-weight:500;color:#fff}
+.High,.Overdue,.Urgent{background:var(--red)}.Medium,.Due-soon,.High-p{background:var(--amber);color:#1d2427}.Low,.OK,.Done{background:var(--grn)}.Open,.Assigned,.In-progress,.Normal{background:var(--blu)}
+.bar{height:10px;background:var(--line);min-width:90px}
+.bar i{display:block;height:100%}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--ink);padding:6px 10px;border-radius:3px}
+button{cursor:pointer;background:var(--ink);color:var(--bg);font-weight:500}
+button.alt{background:transparent;color:var(--ink)}
+button.sm{padding:2px 9px;font-size:13px}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+textarea{width:100%;height:150px;font:12px monospace;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px}
+.why{color:var(--mute);font-size:13px}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:22px}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static;padding:10px 0;overflow-x:auto;white-space:nowrap}nav b{display:none}nav a{display:inline-block;border-left:0;border-bottom:3px solid transparent;padding:6px 12px}nav a.on{border-bottom-color:var(--amber)}main{padding:18px 14px 50px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><b>FMMS<span>Facility & Maintenance</span></b>
+<a href="#dashboard">Dashboard</a><a href="#assets">Assets</a><a href="#orders">Work orders</a><a href="#schedule">Maintenance plan</a><a href="#predict">Failure prediction</a><a href="#reports">Reports</a></nav>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cls=s=>String(s).replace(/ /g,'-');
+const tag=(s,c)=>'<span class="tag '+cls(c||s)+'">'+s+'</span>';
+// ---------- data ----------
+let nid=1010;
+let assets=[
+ // name,category,location,age(y),daysSinceService,failures12m,load%,temp C,vibration mm/s,interval days
+ ['Chiller 1','HVAC','Plant room',12,190,3,88,82,7.4,120],
+ ['Chiller 2','HVAC','Plant room',6,40,0,62,58,2.1,120],
+ ['Lift A','Lift','Main block',15,95,2,70,49,5.2,90],
+ ['Lift B','Lift','Annexe',4,30,0,55,44,1.8,90],
+ ['Generator 1','Power','Basement',9,210,1,40,67,4.3,180],
+ ['Boiler 1','Heating','Plant room',11,130,2,79,91,6.0,150],
+ ['Pump P-04','Water','Yard',8,70,1,84,63,5.8,60],
+ ['Pump P-05','Water','Yard',3,20,0,66,52,2.4,60],
+ ['Fire panel','Safety','Reception',7,320,0,15,35,0.6,365],
+ ['AHU 3','HVAC','Roof',10,160,1,73,60,4.9,120]
+].map((a,i)=>({id:'A-'+(101+i),name:a[0],cat:a[1],loc:a[2],age:a[3],since:a[4],fails:a[5],load:a[6],temp:a[7],vib:a[8],every:a[9]}));
+let orders=[
+ {id:'WO-1001',asset:'A-101',title:'Replace compressor bearings',pri:'Urgent',st:'In progress',tech:'R. Kumar'},
+ {id:'WO-1002',asset:'A-103',title:'Door sensor fault',pri:'High',st:'Assigned',tech:'S. Iyer'},
+ {id:'WO-1003',asset:'A-107',title:'Seal leak inspection',pri:'Normal',st:'Open',tech:'Unassigned'},
+ {id:'WO-1004',asset:'A-109',title:'Annual panel test',pri:'Normal',st:'Done',tech:'S. Iyer'}];
+const STEPS=['Open','Assigned','In progress','Done'];
+// ---------- machine learning: logistic regression trained in the browser ----------
+const FN=['Asset age','Days since service','Past failures','Load','Temperature','Vibration'];
+const feat=a=>[a.age/20,a.since/365,a.fails/5,a.load/100,(a.temp-40)/60,a.vib/10];
+const sig=z=>1/(1+Math.exp(-z));
+let seed=42;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const model=(()=>{
+ const T=[1.2,1.6,1.4,.8,1,1.8],tb=-3.2,X=[],Y=[];
+ for(let i=0;i<600;i++){const x=[rnd(),rnd(),rnd(),rnd(),rnd(),rnd()];X.push(x);Y.push(rnd()<sig(tb+x.reduce((s,v,j)=>s+v*T[j],0))?1:0)}
+ const n=480,w=Array(6).fill(0);let b=0;
+ for(let e=0;e<500;e++){const g=Array(6).fill(0);let gb=0;
+  for(let i=0;i<n;i++){const d=sig(b+X[i].reduce((s,v,j)=>s+v*w[j],0))-Y[i];gb+=d;X[i].forEach((v,j)=>g[j]+=d*v)}
+  b-=.8*gb/n;w.forEach((_,j)=>w[j]-=.8*g[j]/n)}
+ let ok=0;for(let i=n;i<600;i++)ok+=((sig(b+X[i].reduce((s,v,j)=>s+v*w[j],0))>.5)?1:0)===Y[i];
+ return{w,b,acc:Math.round(100*ok/120)};
+})();
+function risk(a){const x=feat(a),c=x.map((v,j)=>v*model.w[j]);return{p:sig(model.b+c.reduce((s,v)=>s+v,0)),c}}
+const lvl=p=>p>=.6?'High':p>=.35?'Medium':'Low';
+const col=l=>l=='High'?'var(--red)':l=='Medium'?'var(--amber)':'var(--grn)';
+const nm=id=>(assets.find(a=>a.id==id)||{name:id}).name;
+const ranked=()=>assets.map(a=>({a,...risk(a)})).sort((x,y)=>y.p-x.p);
+const pm=a=>{const d=a.every-a.since;return{d,s:d<0?'Overdue':d<=14?'Due soon':'OK'}};
+const bar=(p,l)=>'<div class="bar"><i style="width:'+Math.round(p*100)+'%;background:'+col(l)+'"></i></div>';
+const topWhy=r=>{const k=r.c.map((v,j)=>[v,j]).sort((x,y)=>y[0]-x[0]).slice(0,2).map(z=>FN[z[1]].toLowerCase());return k.join(' and ')};
+// ---------- actions ----------
+function serviced(id){const a=assets.find(x=>x.id==id);a.since=0;a.fails=Math.max(0,a.fails-1);a.vib=Math.max(.5,+(a.vib*.6).toFixed(1));a.temp=Math.max(30,a.temp-8);go()}
+function advance(id){const o=orders.find(x=>x.id==id),i=STEPS.indexOf(o.st);if(i<3){o.st=STEPS[i+1];if(o.st=='Assigned'&&o.tech=='Unassigned')o.tech='Next available'}go()}
+function addOrder(asset,title,pri){orders.unshift({id:'WO-'+(++nid),asset,title,pri,st:'Open',tech:'Unassigned'});location.hash='orders'}
+function fromPrediction(id){const a=assets.find(x=>x.id==id);addOrder(id,'Inspect '+a.name+' (predicted failure risk)','High')}
+function newOrder(e){e.preventDefault();const f=e.target;addOrder(f.asset.value,f.title.value||'General maintenance',f.pri.value)}
+function newAsset(e){e.preventDefault();const f=e.target;const r=(lo,hi)=>+(lo+Math.random()*(hi-lo)).toFixed(1);
+ assets.push({id:'A-'+(101+assets.length),name:f.n.value||'New asset',cat:f.c.value,loc:f.l.value||'Unassigned',age:+f.age.value||1,since:0,fails:0,load:Math.round(r(30,80)),temp:Math.round(r(40,70)),vib:r(1,4),every:+f.every.value||90});go()}
+function csv(rows){return rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')}
+function copyCsv(id){const t=$('#'+id);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}$('#msg-'+id).textContent=ok?'Copied. Paste it into a spreadsheet.':'Select the text and copy it manually.'}
+// ---------- views ----------
+const views={
+dashboard(){const R=ranked(),hi=R.filter(r=>lvl(r.p)=='High').length,od=assets.filter(a=>pm(a).s=='Overdue').length,op=orders.filter(o=>o.st!='Done').length,avg=Math.round(100*R.reduce((s,r)=>s+r.p,0)/R.length);
+ return `<h1>Dashboard</h1><p class="sub">Where to send technicians first, ranked by predicted failure risk.</p>
+ <div class="kpis"><div class="kpi"><div class="num">${assets.length}</div><small>Assets tracked</small></div><div class="kpi"><div class="num" style="color:var(--red)">${hi}</div><small>High-risk assets</small></div><div class="kpi"><div class="num">${op}</div><small>Open work orders</small></div><div class="kpi"><div class="num" style="color:${od?'var(--red)':'inherit'}">${od}</div><small>Overdue services</small></div><div class="kpi"><div class="num">${avg}%</div><small>Average failure risk</small></div></div>
+ <div class="two"><div><h2>Risk ranking</h2><div class="panel scroll"><table><tr><th>Asset</th><th>Risk</th><th></th><th></th></tr>${R.slice(0,7).map(r=>{const l=lvl(r.p);return `<tr><td><b>${esc(r.a.name)}</b><br><span class="why">${esc(r.a.loc)}</span></td><td style="width:35%">${bar(r.p,l)}</td><td>${Math.round(r.p*100)}% ${tag(l)}</td><td><button class="sm alt" onclick="fromPrediction('${r.a.id}')">Create order</button></td></tr>`}).join('')}</table></div></div>
+ <div><h2>Work order status</h2><div class="panel">${STEPS.map(s=>{const n=orders.filter(o=>o.st==s).length;return `<div style="margin-bottom:10px">${s}: <b>${n}</b>${bar(n/Math.max(1,orders.length),'Low')}</div>`}).join('')}</div>
+ <h2>Next services due</h2><div class="panel">${[...assets].sort((a,b)=>pm(a).d-pm(b).d).slice(0,4).map(a=>{const p=pm(a);return `<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>${esc(a.name)}</span><span>${p.d<0?Math.abs(p.d)+' days late':'in '+p.d+' days'} ${tag(p.s)}</span></div>`}).join('')}</div></div></div>`},
+assets(){return `<h1>Assets</h1><p class="sub">Every piece of equipment, with its latest condition readings.</p>
+ <div class="panel scroll"><table><tr><th>ID</th><th>Asset</th><th>Category</th><th>Location</th><th>Age</th><th>Failures (12 mo)</th><th>Temp</th><th>Vibration</th><th>Risk</th></tr>${assets.map(a=>{const p=risk(a).p;return `<tr><td>${a.id}</td><td><b>${esc(a.name)}</b></td><td>${esc(a.cat)}</td><td>${esc(a.loc)}</td><td>${a.age} y</td><td>${a.fails}</td><td>${a.temp}°C</td><td>${a.vib} mm/s</td><td>${tag(lvl(p))}</td></tr>`}).join('')}</table></div>
+ <h2>Add an asset</h2><div class="panel"><form onsubmit="newAsset(event)"><input name="n" placeholder="Asset name" aria-label="Asset name"><select name="c" aria-label="Category"><option>HVAC</option><option>Lift</option><option>Power</option><option>Water</option><option>Heating</option><option>Safety</option></select><input name="l" placeholder="Location" aria-label="Location"><input name="age" type="number" min="0" placeholder="Age (years)" style="width:120px" aria-label="Age in years"><input name="every" type="number" min="7" placeholder="Service every (days)" style="width:160px" aria-label="Service interval in days"><button>Add asset</button></form></div>`},
+orders(){return `<h1>Work orders</h1><p class="sub">Move each job from open to done.</p>
+ <h2>New work order</h2><div class="panel"><form onsubmit="newOrder(event)"><select name="asset" aria-label="Asset">${assets.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select><input name="title" placeholder="What needs doing?" style="flex:1;min-width:180px" aria-label="Job description"><select name="pri" aria-label="Priority"><option>Normal</option><option>High</option><option>Urgent</option></select><button>Create order</button></form></div>
+ <div class="panel scroll"><table><tr><th>Order</th><th>Asset</th><th>Job</th><th>Priority</th><th>Technician</th><th>Status</th><th></th></tr>${orders.map(o=>`<tr><td>${o.id}</td><td>${esc(nm(o.asset))}</td><td>${esc(o.title)}</td><td>${tag(o.pri,o.pri=='High'?'High-p':o.pri)}</td><td>${esc(o.tech)}</td><td>${tag(o.st)}</td><td>${o.st=='Done'?'':`<button class="sm" onclick="advance('${o.id}')">Move to ${STEPS[STEPS.indexOf(o.st)+1]}</button>`}</td></tr>`).join('')}</table></div>`},
+schedule(){return `<h1>Maintenance plan</h1><p class="sub">Preventive services by due date. Marking one as serviced resets its condition readings and re-scores its risk.</p>
+ <div class="panel scroll"><table><tr><th>Asset</th><th>Every</th><th>Last serviced</th><th>Due</th><th>Status</th><th></th></tr>${[...assets].sort((a,b)=>pm(a).d-pm(b).d).map(a=>{const p=pm(a);return `<tr><td><b>${esc(a.name)}</b></td><td>${a.every} days</td><td>${a.since} days ago</td><td>${p.d<0?Math.abs(p.d)+' days overdue':'in '+p.d+' days'}</td><td>${tag(p.s)}</td><td><button class="sm" onclick="serviced('${a.id}')">Mark serviced</button></td></tr>`}).join('')}</table></div>`},
+predict(){return `<h1>Failure prediction</h1><p class="sub">A logistic-regression model scores each asset from age, time since service, past failures, load, temperature and vibration.</p>
+ <div class="panel">Model trained in your browser on 480 synthetic maintenance histories. Accuracy on 120 held-out cases: <b>${model.acc}%</b>. Treat these scores as a demonstration. Retrain on your own failure history before relying on them.</div>
+ <div class="panel scroll"><table><tr><th>Asset</th><th>Failure risk</th><th></th><th>Main drivers</th><th>Likely window</th><th></th></tr>${ranked().map(r=>{const l=lvl(r.p);return `<tr><td><b>${esc(r.a.name)}</b></td><td style="width:20%">${bar(r.p,l)}</td><td>${Math.round(r.p*100)}% ${tag(l)}</td><td class="why">${topWhy(r)}</td><td>${r.p<.35?'Beyond 90 days':'Within ~'+Math.max(7,Math.round(90*(1-r.p)))+' days'}</td><td><button class="sm alt" onclick="fromPrediction('${r.a.id}')">Create order</button></td></tr>`}).join('')}</table></div>
+ <h2>What the model learned</h2><div class="panel">${FN.map((f,j)=>`<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span style="width:150px">${f}</span><div class="bar" style="flex:1"><i style="width:${Math.min(100,model.w[j]/2.5*100)}%;background:var(--blu)"></i></div><span class="why">weight ${model.w[j].toFixed(2)}</span></div>`).join('')}</div>`},
+reports(){const R=ranked(),A=csv([['id','name','category','location','age_years','days_since_service','failures_12m','risk_pct','risk_level']].concat(R.map(r=>[r.a.id,r.a.name,r.a.cat,r.a.loc,r.a.age,r.a.since,r.a.fails,Math.round(r.p*100),lvl(r.p)]))),W=csv([['order','asset','job','priority','status','technician']].concat(orders.map(o=>[o.id,nm(o.asset),o.title,o.pri,o.st,o.tech])));
+ const done=orders.filter(o=>o.st=='Done').length;
+ return `<h1>Reports</h1><p class="sub">Summary for the current data, with CSV you can paste into a spreadsheet.</p>
+ <div class="panel"><b>${assets.length}</b> assets, <b>${R.filter(r=>lvl(r.p)=='High').length}</b> high-risk and <b>${assets.filter(a=>pm(a).s=='Overdue').length}</b> overdue for service. <b>${done}</b> of <b>${orders.length}</b> work orders are complete (${Math.round(100*done/Math.max(1,orders.length))}%). Highest risk: <b>${esc(R[0].a.name)}</b> at ${Math.round(R[0].p*100)}%.</div>
+ <h2>Asset risk report</h2><textarea id="r1" readonly aria-label="Asset risk CSV">${esc(A)}</textarea><p><button onclick="copyCsv('r1')">Copy CSV</button> <span class="why" id="msg-r1"></span></p>
+ <h2>Work order report</h2><textarea id="r2" readonly aria-label="Work order CSV">${esc(W)}</textarea><p><button onclick="copyCsv('r2')">Copy CSV</button> <span class="why" id="msg-r2"></span></p>`}
+};
+function go(){const v=(location.hash||'#dashboard').slice(1),k=views[v]?v:'dashboard';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+k));
+ $('#app').innerHTML=views[k]()}
+addEventListener('hashchange',go);go();
+</script>
+</body>
+</html>
